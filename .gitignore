@@ -1,0 +1,23 @@
+# Audio is never stored in this repository
+*.wav
+*.mp3
+clips/
+episodes/
+
+# Data: only the result tables are kept
+data/*
+!data/results_f1.csv
+!data/results_stats.csv
+!data/results_shap.csv
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
