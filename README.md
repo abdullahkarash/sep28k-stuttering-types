@@ -87,8 +87,6 @@ Note: the funnel in notebook 02 uses the link-check estimate made before downloa
 00–06 scripts and notebooks   the full pipeline
 data/results_*.csv            model scores, statistical tests, SHAP importance
 figures/                      exploration figures, final figures, example spectrograms
-poster/                       project poster (PDF)
-presentation/                 presentation slides (PDF)
 ```
 
 ## Limitations
