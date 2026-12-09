@@ -17,13 +17,15 @@ Which stuttering types (block, prolongation, sound repetition, word repetition, 
 
 ## Key findings
 
-| Type | Test ROC-AUC | Test F1 | Chance F1 |
-|---|---|---|---|
-| Prolongation | 0.72 | 0.31 | 0.16 |
-| Sound repetition | 0.66 | 0.24 | 0.14 |
-| Interjection | 0.65 | 0.40 | 0.38 |
-| Block | 0.61 | 0.25 | 0.20 |
-| Word repetition | 0.61 | 0.27 | 0.24 |
+Final model per type: tuned by grid search and chosen on the dev set, scored once on unseen test speakers.
+
+| Type | Test ROC-AUC | Test F1 | Chance F1 | Final model |
+|---|---|---|---|---|
+| Prolongation | 0.74 | 0.32 | 0.16 | SVM |
+| Sound repetition | 0.66 | 0.22 | 0.14 | Random forest |
+| Interjection | 0.63 | 0.37 | 0.38 | SVM |
+| Block | 0.62 | 0.25 | 0.20 | SVM |
+| Word repetition | 0.62 | 0.27 | 0.24 | SVM |
 
 - **Prolongations are the easiest type.** A held sound gives a high repetition score (effect size r = 0.48 against fluent speech), and SHAP shows this is the model's main cue.
 - **Blocks are hard for humans and machines.** All three annotators agreed on only 4% of block clips; blocks are mostly silence, and silence also occurs in fluent speech.
@@ -32,7 +34,7 @@ Which stuttering types (block, prolongation, sound repetition, word repetition, 
 | Annotator agreement | Effect sizes vs fluent speech |
 |---|---|
 | ![](figures/final/fig2_agreement.png) | ![](figures/final/fig3_effect_sizes.png) |
-| **Best ROC-AUC on unseen speakers** | **SHAP importance** |
+| **ROC-AUC on unseen speakers (final model)** | **SHAP importance** |
 | ![](figures/final/fig5_auc.png) | ![](figures/final/fig6_shap.png) |
 
 ## Data
@@ -57,8 +59,10 @@ Three of the eight podcasts are no longer available. No audio and no label files
 1. **Labels:** a type counts when at least 2 of 3 annotators chose it. Clips marked by 2+ annotators as poor audio, music, no speech or difficult to understand are removed.
 2. **Features (38 per clip, librosa):** MFCC mean/std (26), RMS energy, zero-crossing rate, spectral centroid, silence share, pause count and longest pause (pauses ≥ 0.15 s), YIN pitch statistics, and a repetition score (MFCC self-similarity at lags of 0.1–0.6 s).
 3. **Statistics:** two-sided Mann-Whitney U test of each type against 7,960 fluent-only clips, with rank-biserial effect size r.
-4. **Models:** logistic regression, RBF SVM, random forest and histogram gradient boosting, all with balanced class weights. Speaker-exclusive split (train 11,666 / dev 3,848 / test 3,967 clips); decision threshold chosen on dev, evaluated once on test.
-5. **Explanation:** SHAP TreeExplainer on 2,000 test clips.
+4. **Models:** logistic regression, RBF SVM, random forest and histogram gradient boosting, all with balanced class weights. Speaker-exclusive split (train 11,666 / dev 3,848 / test 3,967 clips).
+5. **Tuning and selection (step 07):** grid search (30 settings per type) fit on train and scored by dev ROC-AUC; the best model per type is the final model; its threshold is tuned on dev; the test set is used once.
+6. **Feature selection (step 07):** features ranked by mutual information on train only; top k (5–38) compared on dev. All 38 features were best for five of six targets; for prolongation, 20 features matched the full set.
+7. **Explanation:** SHAP TreeExplainer (gradient boosting) on 2,000 test clips.
 
 ## How to reproduce
 
@@ -76,16 +80,17 @@ pip install -r requirements.txt
 | 2 | `02_labels_exploration.ipynb` | `data/master_labels.csv`, exploration figures |
 | 3 | `03_extract_features.py --clips <clips folder>` | `data/features.csv` |
 | 4 | `04_stats_models_shap.ipynb` | `data/results_*.csv`, analysis figures |
-| 5 | `05_make_figures_aybu.py` | `figures/final/` |
-| 6 | `06_example_spectrograms.py <clips folder>` | `figures/examples/` |
+| 5 | `07_tuning_feature_selection.py` | `data/results_tuning.csv`, `results_final.csv`, `results_feature_selection.csv` |
+| 6 | `05_make_figures_aybu.py` | `figures/final/` |
+| 7 | `06_example_spectrograms.py <clips folder>` | `figures/examples/` |
 
 Note: the funnel in notebook 02 uses the link-check estimate made before downloading (20,295 clips); the final download gave 20,857 clips.
 
 ## Repository contents
 
 ```
-00–06 scripts and notebooks   the full pipeline
-data/results_*.csv            model scores, statistical tests, SHAP importance
+00–07 scripts and notebooks   the full pipeline
+data/results_*.csv            model scores, tuning, feature selection, statistical tests, SHAP importance
 figures/                      exploration figures, final figures, example spectrograms
 ```
 

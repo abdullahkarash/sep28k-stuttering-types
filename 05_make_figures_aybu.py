@@ -1,6 +1,6 @@
 """
 Step 05 - Final figures for the poster and slides, in AYBU colours (navy + turquoise).
-Reads the outputs of notebooks 02 and 04. Run:  python 05_make_figures_aybu.py
+Reads the outputs of notebooks 02 and 04 and of step 07. Run:  python 05_make_figures_aybu.py
 Saves PNGs in figures/final/.
 """
 import os, numpy as np, pandas as pd, matplotlib
@@ -57,27 +57,29 @@ ax = sns.heatmap(eff, annot=True, fmt=".2f", cmap=cmap, center=0, vmin=-0.5, vma
 ax.set_xlabel(""); ax.set_ylabel(""); ax.tick_params(axis="x", rotation=0)
 save("fig3_effect_sizes")
 
-# 4 F1 vs chance
+# 4 + 5 use the FINAL model of each type: tuned and chosen on the dev set (step 07), scored once on test
+fin = pd.read_csv("data/results_final.csv").set_index("target")
 res = pd.read_csv("data/results_f1.csv")
-tab = res.pivot(index="target", columns="model", values="F1")
+
+# 4 F1 vs chance
 order = ["Prolongation", "Interjection", "SoundRep", "WordRep", "Block"]
-best = tab.drop(columns="Chance").max(axis=1).loc[order]; ch = tab["Chance"].loc[order]
+best = fin.loc[order, "test_F1"]; ch = fin.loc[order, "chance_F1"]
 y = np.arange(len(order))
 fig, ax = plt.subplots(figsize=(7, 3.8))
 ax.barh(y - 0.18, ch, 0.36, color=GREY, label="Chance (always 'yes')")
-ax.barh(y + 0.18, best, 0.36, color=NAVY, label="Best model")
+ax.barh(y + 0.18, best, 0.36, color=NAVY, label="Final model")
 for i, (c, b) in enumerate(zip(ch, best)): ax.text(b, i + 0.18, f" {b:.2f}", va="center", fontsize=11)
 ax.set_yticks(y, [NICE[t] for t in order]); ax.invert_yaxis(); ax.set_xlabel("F1 on unseen speakers (test set)")
 ax.set_xlim(0, 0.5); ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False); ax.spines[["top", "right"]].set_visible(False)
 save("fig4_f1")
 
-# 5 AUC per type (best model)
-auc = res[res.model != "Chance"].groupby("target").AUC.max().loc[["Prolongation", "SoundRep", "Interjection", "Block", "WordRep"]]
+# 5 AUC per type (final model)
+auc = fin.loc[["Prolongation", "SoundRep", "Interjection", "Block", "WordRep"], "test_AUC"]
 fig, ax = plt.subplots(figsize=(7, 3.0))
 ax.barh([NICE[t] for t in auc.index], auc.values, color=[NAVY, CYAN, CYAN, CYAN, CYAN]); ax.invert_yaxis()
-ax.axvline(0.5, color="#888888", ls="--", lw=1); ax.text(0.505, 4.35, "guessing", color="#666666", fontsize=10)
+ax.axvline(0.5, color="#888888", ls="--", lw=1); ax.text(0.503, -0.55, "guessing", color="#666666", fontsize=10, va="bottom")
 for i, v in enumerate(auc.values): ax.text(v, i, f" {v:.2f}", va="center", fontsize=11)
-ax.set_xlim(0.45, 0.8); ax.set_xlabel("ROC-AUC on unseen speakers (best model)"); ax.spines[["top", "right"]].set_visible(False)
+ax.set_ylim(4.5, -0.8); ax.set_xlim(0.45, 0.8); ax.set_xlabel("ROC-AUC on unseen speakers (final model)"); ax.spines[["top", "right"]].set_visible(False)
 save("fig5_auc")
 
 # 6 SHAP (gradient boosting, same setup as notebook 04)

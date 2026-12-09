@@ -9,6 +9,9 @@ data/*
 !data/results_f1.csv
 !data/results_stats.csv
 !data/results_shap.csv
+!data/results_tuning.csv
+!data/results_final.csv
+!data/results_feature_selection.csv
 
 # Python / Jupyter
 __pycache__/
