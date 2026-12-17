@@ -111,4 +111,14 @@ fs.loc[fs.groupby("target").dev_AUC.idxmax(), "chosen"] = True
 fs.to_csv("data/results_feature_selection.csv", index=False)
 print("\nFeature selection (k chosen on dev):")
 print(fs[["target", "model", "k", "dev_AUC", "test_AUC", "test_F1", "chosen"]].round(3).to_string(index=False))
+# ---------- D) final model = best model and setting, with the number of features k chosen on dev ----------
+chosen = fs[fs.chosen].set_index("target")
+final = final.set_index("target")
+final["k"] = chosen.k
+for c in ["dev_AUC", "test_AUC", "test_F1"]:
+    final[c] = chosen[c]
+final = final.reset_index()[["target", "model", "params", "k", "dev_AUC", "test_AUC", "test_F1", "chance_F1"]]
+final.to_csv("data/results_final.csv", index=False)
+print("\nFINAL model per target (setting and k chosen on dev, scored once on test):")
+print(final.round(3).to_string(index=False))
 print(f"\nTotal time {time.time() - t0:.0f}s")

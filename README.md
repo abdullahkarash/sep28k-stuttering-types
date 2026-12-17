@@ -17,12 +17,12 @@ Which stuttering types (block, prolongation, sound repetition, word repetition, 
 
 ## Key findings
 
-Final model per type: tuned by grid search and chosen on the dev set, scored once on unseen test speakers.
+Final model per type: model, setting and number of features chosen on the dev set, scored once on unseen test speakers.
 
 | Type | Test ROC-AUC | Test F1 | Chance F1 | Final model |
 |---|---|---|---|---|
-| Prolongation | 0.74 | 0.32 | 0.16 | SVM |
-| Sound repetition | 0.66 | 0.22 | 0.14 | Random forest |
+| Prolongation | 0.74 | 0.30 | 0.16 | SVM |
+| Sound repetition | 0.66 | 0.23 | 0.14 | Random forest |
 | Interjection | 0.63 | 0.37 | 0.38 | SVM |
 | Block | 0.62 | 0.25 | 0.20 | SVM |
 | Word repetition | 0.62 | 0.27 | 0.24 | SVM |
@@ -61,7 +61,7 @@ Three of the eight podcasts are no longer available. No audio and no label files
 3. **Statistics:** two-sided Mann-Whitney U test of each type against 7,960 fluent-only clips, with rank-biserial effect size r.
 4. **Models:** logistic regression, RBF SVM, random forest and histogram gradient boosting, all with balanced class weights. Speaker-exclusive split (train 11,666 / dev 3,848 / test 3,967 clips).
 5. **Tuning and selection (step 07):** grid search (30 settings per type) fit on train and scored by dev ROC-AUC; the best model per type is the final model; its threshold is tuned on dev; the test set is used once.
-6. **Feature selection (step 07):** features ranked by mutual information on train only; top k (5–38) compared on dev. All 38 features were best for five of six targets; for prolongation, 20 features matched the full set.
+6. **Feature selection (step 07):** features ranked by mutual information on train only; top k (5–38) compared on dev. All 38 features were best for five of six targets; for prolongation, the top 20 features were best and are used in the final model.
 7. **Explanation:** SHAP TreeExplainer (gradient boosting) on 2,000 test clips.
 
 ## How to reproduce
@@ -81,10 +81,8 @@ pip install -r requirements.txt
 | 3 | `03_extract_features.py --clips <clips folder>` | `data/features.csv` |
 | 4 | `04_stats_models_shap.ipynb` | `data/results_*.csv`, analysis figures |
 | 5 | `07_tuning_feature_selection.py` | `data/results_tuning.csv`, `results_final.csv`, `results_feature_selection.csv` |
-| 6 | `05_make_figures_aybu.py` | `figures/final/` |
-| 7 | `06_example_spectrograms.py <clips folder>` | `figures/examples/` |
 
-Note: the funnel in notebook 02 uses the link-check estimate made before downloading (20,295 clips); the final download gave 20,857 clips.
+Note: the funnel in notebook 02 uses the link-check estimate made before downloading (20,295 clips); the final download gave 20,857 clips. The exploration charts 02 (class balance) and 05 (co-occurrence) were made at the same stage, so their counts differ slightly from the final ones (for example, interjection 4,540 instead of 4,608). The final counts are in the paper.
 
 ## Repository contents
 
